@@ -234,12 +234,11 @@ At threshold 0.5 the Dice score was #f(u.at("dice_at_0.5")); the confusion matri
 particle pixels missed (#pct(fnr) of true particle pixels) and background
 pixels called particle (#pct(fpr) of background).
 
-#grid(columns: (44%, 56%), gutter: 8pt,
-  [#figure(image(data + "/model/figures/roc.png", width: 100%),
-    caption: [ROC curves on held-out test pixels.]) <fig-roc>],
-  [#figure(image(data + "/model/figures/confusion.png", width: 100%),
-    caption: [Pixel confusion matrices at threshold 0.5, per source and pooled.]) <fig-confusion>],
-)
+#figure(image(data + "/model/figures/roc.png", width: 50%),
+  caption: [ROC curves on held-out test pixels.]) <fig-roc>
+
+#figure(image(data + "/model/figures/confusion.png", width: 95%),
+  caption: [Pixel confusion matrices at threshold 0.5, per source and pooled.]) <fig-confusion>
 
 == Per-image agreement
 

@@ -213,5 +213,46 @@ All 25 unit tests passed, including the new `tests/test_analysis.py` (macro AUC,
 confusion counts, predicted vs actual R², SHAP with two sources, and a repeatable
 train → analyze run) and a test that published files are 0644.
 
-The full three-source container run of this version is recorded below once the
-GitHub Actions workflow has finished.
+### Full-data container run
+
+[Workflow run #9](https://github.com/billalgio103-glitch/Special-Topic/actions/runs/47712886632)
+ran `just pipeline` and `just check` on commit `e44d5b5` (pull request #1) on a
+clean Ubuntu 24.04 runner. **It passed on 2026-12-06** in 41 minutes: 36 for the
+pipeline, including both PDFs, and 3 for the checks. All 25 container tests passed.
+
+The DB fingerprint (`cab870d8...c5a3`) and both tensor files (`train`
+`f0c46d30...`, `eval` `efc1fb8d...`) matched the earlier runs. Training reproduced
+the Part I run exactly: the same validation AUC at every epoch (best epoch 5,
+0.861) and the same held-out pixel AUC, 0.920942847941587.
+
+| Held-out test (146 images) | Pixel AUC | Macro AUC | EMPS AUC | HRTEM AUC | Dice at 0.5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| U-Net | 0.921 | 0.886 | 0.864 | 0.908 | 0.686 |
+| Negative control (dummy) | 0.500 | 0.500 | 0.500 | 0.500 | 0.000 |
+| Positive control (noisy truth, expected 0.921) | 0.921 | | 0.922 | 0.921 | |
+
+The run log printed the pooled and macro AUCs. The per-source AUCs and the U-Net
+Dice are those of `validation/ci-model-results.json`, whose predictions this run
+reproduced exactly; their mean equals the logged macro AUC.
+
+The macro AUC is 0.035 below the pooled AUC. Part of the pooled value comes from
+ranking pixels of high-coverage EMPS images above those of low-coverage HRTEM
+images, so the report gives both.
+
+Analysis stage, from the run log:
+
+| Quantity | Value |
+| --- | ---: |
+| Pooled pixel confusion at 0.5 (TP / FP / FN / TN) | 1,067,786 / 316,780 / 661,616 / 7,522,074 |
+| Predicted vs true foreground fraction, R² (all / EMPS / HRTEM) | 0.66 / 0.43 / 0.65 |
+| Mean absolute coverage error (all / EMPS / HRTEM) | 6.9% / 13.0% / 1.6% of image area |
+| Per-image Dice, median / mean (146 images) | 0.595 / 0.540 |
+| Silhouette of bottleneck features by source | 0.35 |
+| SHAP descriptor model, grouped cross-validated R² | 0.17 |
+
+The `report` artifact of the run holds `report.pdf` (1,184 KB), `slides.pdf`
+(1,089 KB), `results.json`, `analysis.json` and the figures. It could not be
+downloaded from the development machine (the artifact host is blocked there), so
+the three-source PDFs were not inspected page by page. Their layout was checked on
+a rendering with mock three-source values instead, and the next commit only moved
+the confusion matrices to a full-width figure.
