@@ -5,7 +5,7 @@ MODEL_DIR = $(DATA_DIR)/model
 # Extra train.py options, e.g. make all TRAIN_ARGS="--epochs 2"
 TRAIN_ARGS ?=
 
-.PHONY: all download database verify figures tensors check-tensors model report check idempotency test
+.PHONY: all download database verify figures tensors check-tensors model analysis report slides check idempotency test
 
 all:
 	$(MAKE) download
@@ -15,6 +15,7 @@ all:
 	$(MAKE) tensors
 	$(MAKE) check-tensors
 	$(MAKE) report
+	$(MAKE) slides
 
 download:
 	$(PYTHON) src/download.py --data-dir "$(DATA_DIR)" --workers $(WORKERS)
@@ -42,13 +43,25 @@ model: $(MODEL_DIR)/results.json
 $(MODEL_DIR)/results.json: $(DATA_DIR)/inputs/train.safetensors $(DATA_DIR)/inputs/eval.safetensors src/train.py src/model.py
 	$(PYTHON) src/train.py --data-dir "$(DATA_DIR)" $(TRAIN_ARGS)
 
-$(MODEL_DIR)/figures/roc.png: $(MODEL_DIR)/results.json src/model_figures.py
+# Held-out error analysis (confusion, predicted vs actual, UMAP, SHAP) from the saved model.
+analysis: $(MODEL_DIR)/analysis.json
+
+$(MODEL_DIR)/analysis.json: $(MODEL_DIR)/results.json src/analyze.py src/model.py
+	$(PYTHON) src/analyze.py --data-dir "$(DATA_DIR)"
+
+$(MODEL_DIR)/figures/roc.png: $(MODEL_DIR)/results.json $(MODEL_DIR)/analysis.json src/model_figures.py
 	$(PYTHON) src/model_figures.py --data-dir "$(DATA_DIR)"
 
 report: report/report.pdf
 
-report/report.pdf: report/report.typ $(MODEL_DIR)/figures/roc.png $(DATA_DIR)/validation.json src/build_report.py
-	$(PYTHON) src/build_report.py --data-dir "$(DATA_DIR)"
+report/report.pdf: report/report.typ report/refs.yml $(MODEL_DIR)/figures/roc.png $(DATA_DIR)/validation.json src/build_report.py
+	$(PYTHON) src/build_report.py --data-dir "$(DATA_DIR)" --source report/report.typ --output report/report.pdf
+
+# Presentation for the final, built from the same results as the report.
+slides: report/slides.pdf
+
+report/slides.pdf: report/slides.typ $(MODEL_DIR)/figures/roc.png $(DATA_DIR)/validation.json src/build_report.py
+	$(PYTHON) src/build_report.py --data-dir "$(DATA_DIR)" --source report/slides.typ --output report/slides.pdf
 
 check:
 	$(MAKE) verify

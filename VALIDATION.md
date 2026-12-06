@@ -173,3 +173,45 @@ The U-Net AUC equals the positive control's here. That control only checks the
 metric code (σ = 0.5 noise on the true mask), so it is not a ceiling for the model.
 The "retrain when the data changes" rule was checked on the development subset
 (an unchanged rebuild left the tensor files untouched), not on the full data.
+
+## Model & Report Part II: analysis, article-style report and slides
+
+Part II adds `src/analyze.py` (confusion matrices, per-image predicted vs actual
+coverage, per-image descriptors for a pairplot, UMAP of the U-Net bottleneck
+features, SHAP attributions of per-image Dice), macro AUC and Dice for every model
+in `results.json`, an article-style `report/report.typ`, and presentation slides
+`report/slides.typ`. `just` now ends with both PDFs.
+
+### Development check: all 465 EMPS images (no Podman)
+
+The full-data sources HRTEM (NERSC) and Co3O4 (Zenodo) could not be reached from
+the development machine, so the new stages were run on every EMPS image (Linux,
+Python 3.13, native venv, PyPI `torch==2.14.1`, the other packages as locked).
+The lock file was reduced to the 465 EMPS samples in a throwaway copy, as in the
+subset recipe above. `make all` steps ran in order: download, DB, verification,
+tensors, training (6 epochs, default settings), analysis, figures, report and
+slides.
+
+| Held-out EMPS test (68 images) | Pixel AUC | Macro AUC | Dice at 0.5 |
+| --- | ---: | ---: | ---: |
+| U-Net | 0.890 | 0.890 | 0.772 |
+| Negative control (dummy) | 0.500 | 0.500 | 0.000 |
+| Positive control (noisy truth, expected 0.921) | 0.922 | 0.922 | 0.786 |
+
+Predicted and true foreground fraction per test image: R² 0.72, mean absolute
+error 10.2% of the image area. Per-image Dice: median 0.831, mean 0.761. The SHAP
+descriptor model had a grouped cross-validated R² of 0.09, so its attributions are
+weak on this subset. The report (7 pages) and slides (15 pages) compiled and were
+checked page by page as rendered images.
+
+These numbers are EMPS-only and are not comparable to the three-source results
+above. Training repeats exactly with the same settings (`tests/test_model.py`), but
+a different `--threads` value changes floating-point summation order: a 2-thread
+run of the same data gave a held-out AUC of 0.895 instead of 0.890.
+
+All 25 unit tests passed, including the new `tests/test_analysis.py` (macro AUC,
+confusion counts, predicted vs actual R², SHAP with two sources, and a repeatable
+train → analyze run) and a test that published files are 0644.
+
+The full three-source container run of this version is recorded below once the
+GitHub Actions workflow has finished.

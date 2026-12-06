@@ -31,6 +31,10 @@ class UNet(nn.Module):
         d1 = self.dec1(torch.cat([self.up(d2), e1], 1))
         return self.head(d1)  # logits
 
+    def embed(self, x):
+        """Per-image feature vector: the bottleneck activations averaged over space."""
+        return self.mid(self.pool(self.enc2(self.pool(self.enc1(x))))).mean(dim=(2, 3))
+
 
 def roc_auc(scores, labels):
     """Exact ROC AUC (Mann-Whitney U with average ranks for ties)."""
@@ -53,6 +57,20 @@ def roc_curve(scores, labels, points=201):
     fpr = np.r_[0.0, np.cumsum(~y)[last] / max((~y).sum(), 1)]
     keep = np.unique(np.linspace(0, fpr.size - 1, min(points, fpr.size)).round().astype(int))
     return [round(float(v), 6) for v in fpr[keep]], [round(float(v), 6) for v in tpr[keep]]
+
+
+def macro_auc(per_source):
+    """Unweighted mean of per-source AUCs. Pooled AUC also rewards ranking whole
+    sources against each other (their foreground fractions differ), this does not."""
+    values = [v for v in per_source.values() if v is not None]
+    return float(np.mean(values)) if values else None
+
+
+def confusion(binary, labels):
+    """Pixel confusion counts {tp, fp, fn, tn} for a binary prediction."""
+    binary, labels = np.ravel(binary).astype(bool), np.ravel(labels).astype(bool)
+    return {"tp": int((binary & labels).sum()), "fp": int((binary & ~labels).sum()),
+            "fn": int((~binary & labels).sum()), "tn": int((~binary & ~labels).sum())}
 
 
 def dice(binary, labels):

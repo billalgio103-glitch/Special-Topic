@@ -11,6 +11,13 @@ import atomic_files
 
 
 class AtomicPublication(unittest.TestCase):
+    def test_published_files_are_world_readable(self):
+        # mkstemp makes 0600 files; outputs such as report.pdf must be readable like any file.
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "out.txt"
+            atomic_files.write_text(target, "x")
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+
     def test_cross_device_publish_replaces_complete_content(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

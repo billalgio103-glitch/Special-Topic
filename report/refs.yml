@@ -1,0 +1,116 @@
+yildirim2021:
+  type: article
+  title: Bayesian Particle Instance Segmentation for Electron Microscopy Image Quantification
+  author: ["Yildirim, Batuhan", "Cole, Jacqueline M."]
+  date: 2021
+  serial-number:
+    doi: 10.1021/acs.jcim.0c01455
+  parent:
+    type: periodical
+    title: Journal of Chemical Information and Modeling
+
+sytwu2024:
+  type: article
+  title: Generalization Across Experimental Parameters in Neural Network Analysis of High-Resolution Transmission Electron Microscopy Datasets
+  author: ["Sytwu, Katherine", "Rangel DaCosta, Luis", "Scott, Mary C."]
+  date: 2024
+  page-range: 85-95
+  serial-number:
+    doi: 10.1093/micmic/ozae001
+  parent:
+    type: periodical
+    title: Microscopy and Microanalysis
+    volume: 30
+    issue: 1
+
+cho2024:
+  type: article
+  title: Size-Resolved Shape Evolution in Inorganic Nanocrystals Captured via High-Throughput Deep Learning-Driven Statistical Characterization
+  author: ["Cho, Min Gee", "Sytwu, Katherine", "Rangel DaCosta, Luis", "Groschner, Catherine", "Oh, Myoung Hwan", "Scott, Mary C."]
+  date: 2024
+  page-range: 29736-29747
+  serial-number:
+    doi: 10.1021/acsnano.4c09312
+  parent:
+    type: periodical
+    title: ACS Nano
+    volume: 18
+    issue: 43
+
+ronneberger2015:
+  type: article
+  title: "U-Net: Convolutional Networks for Biomedical Image Segmentation"
+  author: ["Ronneberger, Olaf", "Fischer, Philipp", "Brox, Thomas"]
+  date: 2015
+  page-range: 234-241
+  serial-number:
+    doi: 10.1007/978-3-319-24574-4_28
+  parent:
+    type: proceedings
+    title: Medical Image Computing and Computer-Assisted Intervention (MICCAI 2015), LNCS 9351
+
+milletari2016:
+  type: article
+  title: "V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation"
+  author: ["Milletari, Fausto", "Navab, Nassir", "Ahmadi, Seyed-Ahmad"]
+  date: 2016
+  serial-number:
+    arxiv: "1606.04797"
+  parent:
+    type: proceedings
+    title: Fourth International Conference on 3D Vision (3DV)
+
+kingma2015:
+  type: article
+  title: "Adam: A Method for Stochastic Optimization"
+  author: ["Kingma, Diederik P.", "Ba, Jimmy"]
+  date: 2015
+  serial-number:
+    arxiv: "1412.6980"
+  parent:
+    type: proceedings
+    title: International Conference on Learning Representations (ICLR)
+
+fawcett2006:
+  type: article
+  title: An Introduction to ROC Analysis
+  author: ["Fawcett, Tom"]
+  date: 2006
+  page-range: 861-874
+  serial-number:
+    doi: 10.1016/j.patrec.2005.10.010
+  parent:
+    type: periodical
+    title: Pattern Recognition Letters
+    volume: 27
+    issue: 8
+
+mcinnes2018:
+  type: article
+  title: "UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction"
+  author: ["McInnes, Leland", "Healy, John", "Melville, James"]
+  date: 2018
+  serial-number:
+    arxiv: "1802.03426"
+
+lundberg2017:
+  type: article
+  title: A Unified Approach to Interpreting Model Predictions
+  author: ["Lundberg, Scott M.", "Lee, Su-In"]
+  date: 2017
+  parent:
+    type: proceedings
+    title: Advances in Neural Information Processing Systems 30 (NeurIPS 2017)
+
+lundberg2020:
+  type: article
+  title: From Local Explanations to Global Understanding with Explainable AI for Trees
+  author: ["Lundberg, Scott M.", "Erion, Gabriel", "Chen, Hugh", "DeGrave, Alex", "Prutkin, Jordan M.", "Nair, Bala", "Katz, Ronit", "Himmelfarb, Jonathan", "Bansal, Nisha", "Lee, Su-In"]
+  date: 2020
+  page-range: 56-67
+  serial-number:
+    doi: 10.1038/s42256-019-0138-9
+  parent:
+    type: periodical
+    title: Nature Machine Intelligence
+    volume: 2

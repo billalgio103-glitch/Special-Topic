@@ -30,7 +30,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from download import ROOT, digest
 from atomic_files import write_text
-from model import UNet, dice, roc_auc, roc_curve
+from model import UNet, dice, macro_auc, roc_auc, roc_curve
 
 SEED = 5937
 SOURCES = ("emps", "hrtem", "cobalt")
@@ -120,15 +120,16 @@ def train(data_dir, out_dir, epochs, batch_size, lr, width, val_fold, threads, l
 
     def evaluate(scores):
         result = {"auc": roc_auc(scores, labels), "roc": dict(zip(("fpr", "tpr"), roc_curve(scores, labels))),
-                  "per_source_auc": {}}
+                  "per_source_auc": {}, "dice_at_0.5": dice(scores >= 0.5, labels), "per_source_dice": {}}
         for i, source in enumerate(SOURCES):
             rows = (test_t["source"] == i).numpy()
             if rows.any():
                 result["per_source_auc"][source] = roc_auc(scores[rows], labels[rows])
+                result["per_source_dice"][source] = dice(scores[rows] >= 0.5, labels[rows])
+        result["macro_auc"] = macro_auc(result["per_source_auc"])
         return result
 
     models = {"unet": evaluate(p_test), "dummy": evaluate(dummy), "positive_control": evaluate(positive)}
-    models["unet"]["dice_at_0.5"] = dice(p_test >= 0.5, labels)
     if abs(models["dummy"]["auc"] - 0.5) > 1e-9:
         raise SystemExit(f"Negative control AUC {models['dummy']['auc']} != 0.5: metric is broken")
     if abs(models["positive_control"]["auc"] - expected_positive) > 0.02:
@@ -160,6 +161,8 @@ def train(data_dir, out_dir, epochs, batch_size, lr, width, val_fold, threads, l
     write_text(out_dir / "results.json", json.dumps(results, indent=2) + "\n")
     print(f"held-out test pixel AUC  unet {models['unet']['auc']:.4f} | dummy {models['dummy']['auc']:.4f}"
           f" | positive control {models['positive_control']['auc']:.4f}", flush=True)
+    if models["unet"]["macro_auc"] is not None:
+        print(f"per-source mean (macro) AUC  unet {models['unet']['macro_auc']:.4f}", flush=True)
     return results
 
 
