@@ -13,6 +13,13 @@ import urllib.request
 from atomic_files import publish_file, write_text
 
 ROOT = Path(__file__).resolve().parents[1]
+# The NERSC HRTEM mirror sometimes answers 504 or refuses connections for a minute
+# or two; wait up to about 3 minutes in total per file before giving up.
+ATTEMPTS = 6
+
+
+def backoff(attempt: int) -> float:
+    return min(60.0, 5.0 * 2 ** attempt)
 
 
 def digest(path: Path, algorithm: str = "sha256") -> str:
@@ -43,7 +50,7 @@ def download(item: dict, data_dir: Path) -> tuple[str, str]:
     if valid(path, item):
         return item["path"], "cached"
     path.parent.mkdir(parents=True, exist_ok=True)
-    for attempt in range(4):
+    for attempt in range(ATTEMPTS):
         descriptor, temporary_name = tempfile.mkstemp(prefix="em-etl-", suffix=".partial")
         os.close(descriptor)
         partial = Path(temporary_name)
@@ -65,11 +72,12 @@ def download(item: dict, data_dir: Path) -> tuple[str, str]:
             publish_file(partial, path)
             write_text(path.with_suffix(path.suffix + ".sha256"), checksum + "\n")
             return item["path"], "downloaded"
-        except Exception:
+        except Exception as exc:
             partial.unlink(missing_ok=True)
-            if attempt == 3:
+            if attempt == ATTEMPTS - 1:
                 raise
-            time.sleep(2 ** attempt)
+            print(f"retry {attempt + 1}/{ATTEMPTS - 1} in {backoff(attempt):.0f}s: {item['path']}: {exc}", flush=True)
+            time.sleep(backoff(attempt))
     raise AssertionError("unreachable")
 
 

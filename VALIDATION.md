@@ -256,3 +256,9 @@ downloaded from the development machine (the artifact host is blocked there), so
 the three-source PDFs were not inspected page by page. Their layout was checked on
 a rendering with mock three-source values instead, and the next commit only moved
 the confusion matrices to a full-width figure.
+
+A second run on the follow-up commit (run #10) stopped in the download step: the
+NERSC HRTEM mirror answered `HTTP 504 Gateway Time-out` for one file on all four
+attempts (waits of 1, 2 and 4 s). `src/download.py` now makes six attempts with
+waits of 5, 10, 20, 40 and 60 s and prints each retry, so a server outage of up to
+about two minutes no longer stops `just`.
