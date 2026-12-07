@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from export_tensors import export
 from model import dice, roc_auc, roc_curve
 from test_tensors import make_data_dir

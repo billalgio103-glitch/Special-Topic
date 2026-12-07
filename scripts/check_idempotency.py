@@ -17,8 +17,8 @@ def main():
     p.add_argument("--data-dir", type=Path, default=ROOT / "data")
     p.add_argument("--limit", type=int)
     args = p.parse_args()
-    build = [sys.executable, str(ROOT / "src/build_db.py"), "--data-dir", str(args.data_dir)]
-    export = [sys.executable, str(ROOT / "src/export_tensors.py"), "--data-dir", str(args.data_dir)]
+    build = [sys.executable, str(ROOT / "scripts/build_db.py"), "--data-dir", str(args.data_dir)]
+    export = [sys.executable, str(ROOT / "scripts/export_tensors.py"), "--data-dir", str(args.data_dir)]
     if args.limit is not None:
         build += ["--limit", str(args.limit)]
         export += ["--allow-subset"]

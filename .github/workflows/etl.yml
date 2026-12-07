@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/**'
+      - 'scripts/**'
       - 'report/**'
       - 'tests/**'
       - 'sources.lock.json'

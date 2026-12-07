@@ -1,4 +1,4 @@
-// Built by `just` (src/build_report.py). Every number and figure is read from the
+// Built by `just` (scripts/build_report.py). Every number and figure is read from the
 // pipeline outputs; sentences that depend on a result are chosen from the result,
 // so the text stays true when the data or the model change.
 #let data = sys.inputs.at("data", default: "/data")
@@ -56,8 +56,10 @@
   #if pva.pooled != none and pva.pooled.r2 != none [
     Predicted and true foreground fractions per image agreed with $R^2$ = #f(pva.pooled.r2, digits: 2).
   ]
-  #if shap-ok [
-    A SHAP analysis of per-image Dice ranked "#a.shap.features.at(0)" as the strongest driver of failure.
+  #if shap-ok and a.shap.cv_r2 > 0.2 [
+    A SHAP analysis linked per-image Dice most strongly to "#a.shap.features.at(0)".
+  ] else if shap-ok [
+    Simple image descriptors explained little of the variation in per-image Dice (cross-validated $R^2$ = #f(a.shap.cv_r2, digits: 2)).
   ]
   The whole study, from download to this PDF, runs from one `just` command.
 ]

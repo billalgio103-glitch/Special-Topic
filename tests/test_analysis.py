@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from analyze import analyze, fraction_agreement, shap_analysis
 from export_tensors import export
 from model import confusion, macro_auc
