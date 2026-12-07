@@ -4,7 +4,7 @@ image := "special-topic-etl"
 # Same mount as the course template; works with rootless and rootful Podman.
 run := 'podman run --rm -v "$PWD:/work" -w /work ' + image
 
-# Submission entry point: Justfile -> Containerfile -> Makefile -> src/*.py -> DB -> tensors
+# Submission entry point: Justfile -> Containerfile -> Makefile -> scripts/*.py -> DB -> tensors
 # -> data/model/results.json -> report/report.typ -> report/report.pdf (+ report/slides.pdf).
 default: pipeline
 

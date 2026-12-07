@@ -176,7 +176,7 @@ The "retrain when the data changes" rule was checked on the development subset
 
 ## Model & Report Part II: analysis, article-style report and slides
 
-Part II adds `src/analyze.py` (confusion matrices, per-image predicted vs actual
+Part II adds `scripts/analyze.py` (confusion matrices, per-image predicted vs actual
 coverage, per-image descriptors for a pairplot, UMAP of the U-Net bottleneck
 features, SHAP attributions of per-image Dice), macro AUC and Dice for every model
 in `results.json`, an article-style `report/report.typ`, and presentation slides
@@ -259,6 +259,25 @@ the confusion matrices to a full-width figure.
 
 A second run on the follow-up commit (run #10) stopped in the download step: the
 NERSC HRTEM mirror answered `HTTP 504 Gateway Time-out` for one file on all four
-attempts (waits of 1, 2 and 4 s). `src/download.py` now makes six attempts with
+attempts (waits of 1, 2 and 4 s). `scripts/download.py` now makes six attempts with
 waits of 5, 10, 20, 40 and 60 s and prints each retry, so a server outage of up to
 about two minutes no longer stops `just`.
+
+### Follow-up: folder name, slides and abstract wording
+
+After pull request #1 was merged (`aa1a08d`), a second pass made three changes:
+
+- The Python stages moved from `src/` to `scripts/`, the name in the assignment's
+  chain (`Justfile -> ... -> ./scripts/*.py -> *.db -> ...`). All references were
+  updated; the code did not change.
+- With three sources, the UMAP slide's last line spilled onto a page of its own,
+  the per-source AUC column wrapped, and three confusion matrices were too small
+  beside the ROC curve. The slides now give each source its own AUC column and
+  the confusion matrices their own slide (16 slides, none overflowing, checked on a
+  rendering with three-source values).
+- The abstract named the top SHAP feature as "the strongest driver of failure"
+  even when the descriptor model explained little (full-data grouped CV R² 0.17).
+  It now does so only when that R² exceeds 0.2, and otherwise reports the R².
+
+A clean `make all` of this version on all 465 EMPS images passed and gave the same
+held-out AUC as before (0.890), and all 25 unit tests passed.

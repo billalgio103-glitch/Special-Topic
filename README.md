@@ -46,7 +46,7 @@ stable connection. Subsequent runs verify and reuse cached source files.
 
 The entry point follows the supplied template's direct-Podman route:
 
-`Justfile -> Containerfile -> Makefile -> src/*.py -> data/particles.db -> data/inputs/*.safetensors -> data/model/results.json (+ analysis.json) -> report/report.typ -> report/report.pdf` (and `report/slides.typ -> report/slides.pdf`)
+`Justfile -> Containerfile -> Makefile -> scripts/*.py -> data/particles.db -> data/inputs/*.safetensors -> data/model/results.json (+ analysis.json) -> report/report.typ -> report/report.pdf` (and `report/slides.typ -> report/slides.pdf`)
 
 `compose.yml` is unnecessary for this single-container workflow. The default
 recipe downloads all three sources and fails if a required file is unavailable
@@ -102,7 +102,7 @@ the three sources.
 BLOBs.** Keep the entire generated `data/` directory when moving the database.
 The original data and normalized masks are required for training. All paths
 inside the DB are relative to this directory (`assets.asset_path` is relative
-to `data/raw/`). `src/common.py:training_pair` reads any of the three native
+to `data/raw/`). `scripts/common.py:training_pair` reads any of the three native
 formats and returns a full-resolution float32 image and binary target.
 
 For example, from the repository root in Python:
@@ -111,7 +111,7 @@ For example, from the repository root in Python:
 import sqlite3
 import sys
 from pathlib import Path
-sys.path.insert(0, "src")
+sys.path.insert(0, "scripts")
 from common import training_pair
 
 con = sqlite3.connect("data/particles.db")
@@ -123,7 +123,7 @@ con.close()
 
 ## Model inputs (safetensors)
 
-`src/export_tensors.py` reads `data/particles.db` (`ORDER BY image_id`), loads
+`scripts/export_tensors.py` reads `data/particles.db` (`ORDER BY image_id`), loads
 each image with `training_pair`, then area-averages the z-scored image to
 256 x 256. Masks are area-averaged and thresholded at 0.5. Non-square images
 are stretched to a square; `data/raw/` still holds the full-resolution originals.
@@ -168,7 +168,7 @@ source is one group. It is all in `train` and in one fold.
 
 ## Model and report
 
-`src/train.py` trains a small three-level U-Net (`src/model.py`) on
+`scripts/train.py` trains a small three-level U-Net (`scripts/model.py`) on
 `train.safetensors`. One group fold (`--val-fold`, default 1) is held back for
 validation and picks the best epoch. The held-out `eval.safetensors` is used once,
 after training, for the reported metrics: pixel ROC AUC overall and per source,
@@ -190,14 +190,14 @@ broken metric cannot reach the report. Training is seeded, uses deterministic
 torch algorithms and a fixed thread count, and gives the same `results.json`
 on a rerun with the same inputs.
 
-`src/analyze.py` reloads the trained model and writes `data/model/analysis.json`:
+`scripts/analyze.py` reloads the trained model and writes `data/model/analysis.json`:
 pixel confusion counts per source, each test image's predicted and true
 foreground fraction and Dice, five per-image descriptors for every DB image, a
 UMAP (umap-learn) of the U-Net bottleneck features with the silhouette score by
 source, and exact TreeSHAP values (shap, scikit-learn) of a gradient-boosted model
 of per-image test Dice, with its group cross-validated R².
 
-`src/model_figures.py` draws the figures. `src/build_report.py` compiles
+`scripts/model_figures.py` draws the figures. `scripts/build_report.py` compiles
 `report/report.typ` and `report/slides.typ` with Typst (the `typst` Python package,
 embedded fonts only, no packages downloaded at build time). Both read every number
 and figure from the pipeline outputs, and sentences that depend on a result are

@@ -1,4 +1,4 @@
-// Final presentation, built by `just` (src/build_report.py) from the same outputs as
+// Final presentation, built by `just` (scripts/build_report.py) from the same outputs as
 // the report. Plain Typst: no packages are downloaded at build time.
 #let data = sys.inputs.at("data", default: "/data")
 #let r = json(data + "/model/results.json")
@@ -136,14 +136,15 @@
   )
 ]
 
+#let tested = sources.filter(s => s in u.per_source_auc)
 #slide[Held-out test results with controls][
   #table(
-    columns: 5, align: (left, right, right, right, right), inset: 9pt, stroke: 0.5pt + gray,
-    [*Model*], [*Pixel AUC*], [*Macro AUC*], [*Dice\@0.5*], [*Per source AUC*],
-    ..for (key, label) in (("unet", "U-Net"), ("dummy", "Negative control (dummy)"), ("positive_control", "Positive control (noisy truth)")) {
+    columns: 4 + tested.len(), align: (left,) + (right,) * (3 + tested.len()), inset: 9pt, stroke: 0.5pt + gray,
+    [*Model*], [*Pixel AUC*], [*Macro AUC*], ..tested.map(s => [*#names.at(s) AUC*]), [*Dice\@0.5*],
+    ..for (key, label) in (("unet", "U-Net"), ("dummy", "Dummy (negative)"), ("positive_control", "Noisy truth (positive)")) {
       let m = t.at(key)
-      (label, f(m.auc), f(m.at("macro_auc", default: none)), f(m.at("dice_at_0.5", default: none)),
-       sources.filter(s => s in m.per_source_auc).map(s => names.at(s) + " " + f(m.per_source_auc.at(s))).join(", "))
+      (label, f(m.auc), f(m.at("macro_auc", default: none)),
+       ..tested.map(s => f(m.per_source_auc.at(s, default: none))), f(m.at("dice_at_0.5", default: none)))
     },
   )
   #v(0.5em)
@@ -152,11 +153,23 @@
   - The positive control checks the metric code. It is not a ceiling.
 ]
 
-#slide[ROC and confusion matrices][
-  #grid(columns: (0.75fr, 1.25fr), gutter: 0.5cm, align: horizon,
-    image(data + "/model/figures/roc.png", width: 100%),
-    image(data + "/model/figures/confusion.png", width: 100%),
+#slide[ROC curves on held-out test pixels][
+  #grid(columns: (1fr, 1fr), gutter: 0.8cm, align: horizon,
+    image(data + "/model/figures/roc.png", height: 10cm),
+    [
+      - U-Net #big[#f(u.auc)] pooled
+      - #f(u.macro_auc) averaged per source
+      #if u.macro_auc != none and u.auc > u.macro_auc + 0.005 [- The gap comes from ranking whole sources: their particle coverage differs.]
+      - Dummy #f(t.dummy.auc), noisy truth #f(t.positive_control.auc)
+    ],
   )
+]
+
+#slide[Confusion matrices at threshold 0.5][
+  #v(0.6em)
+  #align(center, image(data + "/model/figures/confusion.png", width: 100%))
+  #v(0.4em)
+  Rows sum to 100%: the share of true background and true particle pixels in each predicted class.
 ]
 
 #slide[Per image: predicted vs actual coverage][
@@ -180,9 +193,9 @@
 ]
 
 #slide[The network's features cluster by source][
-  #image(data + "/model/figures/umap.png", width: 100%)
+  #align(center, image(data + "/model/figures/umap.png", height: 9.6cm))
   #let sil = a.embedding.silhouette_by_source
-  #if sil != none [Silhouette by source #f(sil, digits: 2): the model represents which dataset an image comes from.]
+  #if sil != none [Silhouette by source #f(sil, digits: 2)#if sil > 0.25 [: the model represents which dataset an image comes from.] else [.]]
 ]
 
 #slide[What drives failure? SHAP on per-image Dice][
@@ -192,9 +205,9 @@
     #grid(columns: (1.5fr, 1fr), gutter: 0.6cm, align: horizon,
       image(data + "/model/figures/shap.png", width: 100%),
       [
-        - Top driver: *#a.shap.features.at(0)*
+        - Largest effect: *#a.shap.features.at(0)*
         - Then: #a.shap.features.at(1)
-        - Grouped CV $R^2$ of the descriptor model: #f(a.shap.cv_r2, digits: 2)
+        - Grouped CV $R^2$ of the descriptor model: #f(a.shap.cv_r2, digits: 2)#if a.shap.cv_r2 < 0.2 [ (weak)]
         - Associations, not causes
       ],
     )
