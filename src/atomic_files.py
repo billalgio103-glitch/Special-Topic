@@ -8,6 +8,8 @@ import tempfile
 
 def publish_file(temporary: Path, destination: Path):
     destination.parent.mkdir(parents=True, exist_ok=True)
+    # mkstemp creates owner-only (0600) files; published outputs are ordinary readable files.
+    os.chmod(temporary, 0o644)
     try:
         os.replace(temporary, destination)
     except OSError as exc:
@@ -20,6 +22,7 @@ def publish_file(temporary: Path, destination: Path):
                 shutil.copyfileobj(source, target, length=4 * 1024 * 1024)
                 target.flush()
                 os.fsync(target.fileno())
+            os.chmod(staged, 0o644)
             os.replace(staged, destination)
             temporary.unlink()
         finally:

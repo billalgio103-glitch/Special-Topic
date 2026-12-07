@@ -1,13 +1,14 @@
 set shell := ["bash", "-euc"]
 
 image := "special-topic-etl"
-run := 'podman run --rm --userns=keep-id -v "$PWD:/work:Z" -w /work ' + image
+# Same mount as the course template; works with rootless and rootful Podman.
+run := 'podman run --rm -v "$PWD:/work" -w /work ' + image
 
 # Submission entry point: Justfile -> Containerfile -> Makefile -> src/*.py -> DB -> tensors
-# -> data/model/results.json -> report/report.typ -> report/report.pdf.
+# -> data/model/results.json -> report/report.typ -> report/report.pdf (+ report/slides.pdf).
 default: pipeline
 
-# Download, build the DB, export tensors, train (only if inputs changed), write the report PDF.
+# Download, build the DB, export tensors, train (only if inputs changed), analyse, write the report and slides.
 pipeline: build
     mkdir -p data
     {{run}} make all

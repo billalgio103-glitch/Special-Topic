@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 *.partial
 report/report.pdf
+report/slides.pdf
